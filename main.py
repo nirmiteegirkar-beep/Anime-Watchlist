@@ -1,17 +1,12 @@
 import logging
-from logger import*
+import logger
 from storage import save_anime,load_anime,export_csv
 from anime import add_anime,view_anime,search_anime,Update_anime,delete_anime
 from API import search
 
 def main():
-    logging.info("anime watch list started")
-    logging.debug("anime watch list started")
-    logging.critical("anime watch list started")
-    logging.error("anime watch list started")
-    logging.warning("anime watch list started")
     animelist = load_anime()
-    print("loaded Anime List", animelist)
+    logging.info("anime watch list started")
     while True:
 
         print("1. add")
@@ -39,6 +34,7 @@ def main():
             export_csv(animelist)
         elif choise == 7:
             print("thanks for watching animelist")
+            logging.info("anime watchlist closed")
             break
         else:
             print("Invalid option please try again")

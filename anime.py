@@ -1,19 +1,27 @@
+import logging,logger
+
+
+class InvalidEpisodeError(Exception):
+    pass
+
 def add_anime(anime_list,Data):
 
-    
+
     while True:
         try:
             watched = int(input("enter watched episode")) 
             if watched > Data["episodes"]:
-                print("watched episode cannot exceed total episodes")
-                raise ValueError("watched episode cannot exceed total episodes")
+                raise InvalidEpisodeError("watched episode cannot exceed total episodes")
+               
             elif watched < 0:
-                print("watched episode cannot be negetive")
-                raise ValueError("watched episode cannot be negetive")
+                raise InvalidEpisodeError("watched episode cannot be negetive")
+                
             else:
                 break
         except ValueError:
             print("please put valid number")
+        except InvalidEpisodeError as error:
+            print(error)
 
     if Data["episodes"] == watched:
         status = "Completed"
@@ -54,6 +62,7 @@ def search_anime(anime_list):
             print(f"watched: {anime['watched']}")
             print(f"status: {anime['status']}")
             return
+    logging.info("anime not found in watchlist")
     print(f"didnt find '{search}' in you watchlist")
 
 from storage import save_anime
@@ -76,10 +85,12 @@ def Update_anime(animelist):
                         elif anime["episodes"] > anime["watched"]:
                             anime["status"] = "Watching"
                         save_anime(animelist)
+                        logging.info("anime saved")
                         return
                     else:
                         print("watched episodes can't be greater than total episodes")
-                        return
+                        raise ValueError("watched episodes can't be greater than total episodes")
+                        
                 except ValueError:
                     print("invalid output")
                     return
@@ -91,6 +102,7 @@ def delete_anime(animelist):
     for anime in animelist:
         if search.lower() == anime["title"].lower():
             animelist.remove(anime)
+            logging.info("anime removed")
             save_anime(animelist)
             print("anime removed succesfully")
             return

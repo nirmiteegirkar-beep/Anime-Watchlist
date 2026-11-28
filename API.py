@@ -1,4 +1,4 @@
-import requests
+import requests, logging, logger
 from storage import load_anime,save_anime
 from anime import add_anime
 def search(animelist):
@@ -20,7 +20,7 @@ def search(animelist):
     """
 
     try:
-
+        logging.info("searching anime using anilist api")
         response = requests.post(
             url,
             json = {"query" : query,
@@ -31,6 +31,7 @@ def search(animelist):
                 timeout = 10
     
         )
+        
 
         response.raise_for_status()
 
@@ -43,13 +44,10 @@ def search(animelist):
         
 
         if anime_data is None:
-            logging.Warning("anime not found")
+            logging.warning("anime not found")
             return animelist
 
-        print("debug function continued")
-        #print("Anime data:", anime_data)
-        #print(data)
-        #print(anime_data)
+        
         anime = {"id": anime_data["id"],
             "title": anime_data["title"]["english"] or anime_data["title"]["romaji"],
             "episodes": anime_data["episodes"],
@@ -62,25 +60,22 @@ def search(animelist):
         else:
             add_anime(animelist,anime)
             return animelist
-            """animelist.append({
-                "title" : anime["title"],
-                "episodes" : anime["episodes"],
-                "watched": 0,
-                "status" : "watching"
-                })
-            save_anime(animelist)
-            print("anime saved successfully")"""
+
 
     except requests.exceptions.Timeout:
+        logging.warning("AniList API request timed out")
         print("timeout please try again")
         return animelist
     except requests.exceptions.HTTPError as Error:
+        logging.error("HTTP error: $s", Error)
         print("HTTPError : ", Error)
         return animelist
     except requests.exceptions.ConnectionError:
         print("cheack your internet connection and try again")
+        logging.error("Connection error while accessing AniList")
         return animelist
     except requests.exceptions.RequestException as Error:
+        logging.error("request fail")
         print(Error)
         return animelist
         
